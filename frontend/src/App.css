@@ -160,11 +160,8 @@
   box-shadow: 0 2px 8px rgb(15 23 42 / 3%);
 }
 
-.workspace-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  align-items: start;
-  gap: 20px;
+.release-list-panel {
+  max-width: 100%;
 }
 
 .summary-card {
@@ -242,8 +239,11 @@
 }
 
 .release-row {
-  display: block;
-  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 22px;
   transition: background 150ms ease;
 }
 
@@ -251,13 +251,75 @@
   background: #f8fafc;
 }
 
-.release-row-selected {
-  background: #f5f6ff;
-  box-shadow: inset 3px 0 #6366f1;
+.release-row-content {
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
-.release-row-selected:hover {
-  background: #f1f2ff;
+.release-row-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.button-view-release,
+.button-delete-release {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 12px;
+  background: white;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.button-view-release:hover {
+  border-color: #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.button-delete-release {
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.button-delete-release:hover {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+
+.button-delete-release svg {
+  width: 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.back-to-releases {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #4f46e5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.back-to-releases:hover {
+  color: #3730a3;
 }
 
 .release-row-main {
@@ -474,10 +536,6 @@
 }
 
 @media (max-width: 900px) {
-  .workspace-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .editor-content {
     padding: 21px;
   }
@@ -499,7 +557,18 @@
   }
 
   .release-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
     padding: 15px 14px;
+  }
+
+  .release-row-actions {
+    width: 100%;
+  }
+
+  .release-row-actions button {
+    flex: 1 1 0;
   }
 
   .editor-content {

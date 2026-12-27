@@ -10,6 +10,7 @@ describe('ReleaseEditor', () => {
       <ReleaseEditor
         isCreating={false}
         isSaving={false}
+        onBackToReleases={vi.fn()}
         onCancel={vi.fn()}
         onCreate={vi.fn()}
         onDelete={vi.fn()}
@@ -29,6 +30,7 @@ describe('ReleaseEditor', () => {
       <ReleaseEditor
         isCreating
         isSaving={false}
+        onBackToReleases={vi.fn()}
         onCancel={vi.fn()}
         onCreate={onCreate}
         onDelete={vi.fn()}
@@ -64,6 +66,7 @@ describe('ReleaseEditor', () => {
       <ReleaseEditor
         isCreating={false}
         isSaving={false}
+        onBackToReleases={vi.fn()}
         onCancel={vi.fn()}
         onCreate={vi.fn()}
         onDelete={onDelete}

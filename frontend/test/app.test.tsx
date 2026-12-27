@@ -36,19 +36,42 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'Planned release' })).toBeInTheDocument()
+    expect(await screen.findByText('Planned release')).toBeInTheDocument()
     expect(screen.getByText('2')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Release details' })).not.toBeInTheDocument()
 
     await user.type(screen.getByRole('textbox', { name: 'Search releases' }), 'completed')
-    expect(screen.getByRole('button', { name: /Completed release/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Planned release/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Completed release')).toBeInTheDocument()
+    expect(screen.queryByText('Planned release')).not.toBeInTheDocument()
 
     await user.clear(screen.getByRole('textbox', { name: 'Search releases' }))
     fireEvent.change(screen.getByRole('combobox', { name: 'Filter releases by status' }), {
       target: { value: 'planned' },
     })
-    expect(screen.getByRole('button', { name: /Planned release/ })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Completed release/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Planned release')).toBeInTheDocument()
+    expect(screen.queryByText('Completed release')).not.toBeInTheDocument()
+  })
+
+  it('shows only the chosen release details and returns to the release list', async () => {
+    const releases = [
+      makeRelease({ id: 'first', name: 'First release' }),
+      makeRelease({ id: 'second', name: 'Second release' }),
+    ]
+    vi.mocked(getReleases).mockResolvedValue(releases)
+    const user = userEvent.setup()
+    render(<App />)
+
+    expect(await screen.findByText('First release')).toBeInTheDocument()
+    expect(screen.getByText('Second release')).toBeInTheDocument()
+    await user.click(screen.getAllByRole('button', { name: 'View' })[1])
+
+    expect(await screen.findByRole('heading', { name: 'Second release' })).toBeInTheDocument()
+    expect(screen.queryByText('First release')).not.toBeInTheDocument()
+    expect(screen.queryByText('Second release', { selector: '.release-row-content *' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: /All releases/ }))
+    expect(screen.getByText('First release')).toBeInTheDocument()
+    expect(screen.getByText('Second release')).toBeInTheDocument()
   })
 
   it('creates a release from the editor form', async () => {
@@ -80,7 +103,7 @@ describe('App', () => {
     const user = userEvent.setup()
     render(<App />)
 
-    await user.click(await screen.findByRole('button', { name: 'Delete' }))
+    await user.click(await screen.findByRole('button', { name: /Delete Release 1\.0/ }))
     const dialog = screen.getByRole('dialog', { name: 'Delete release?' })
     expect(dialog).toHaveTextContent(release.name)
 

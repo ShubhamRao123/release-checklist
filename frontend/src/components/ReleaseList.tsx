@@ -3,9 +3,9 @@ import StatusBadge from './StatusBadge'
 
 type Props = {
   releases: Release[]
-  selectedId: string | null
   isLoading: boolean
-  onSelect: (id: string) => void
+  onView: (id: string) => void
+  onDelete: (id: string) => void
 }
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {
@@ -14,7 +14,7 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
   year: 'numeric',
 })
 
-export default function ReleaseList({ releases, selectedId, isLoading, onSelect }: Props) {
+export default function ReleaseList({ releases, isLoading, onView, onDelete }: Props) {
   if (isLoading) {
     return (
       <div aria-label="Loading releases" className="space-y-3 p-5" role="status">
@@ -39,17 +39,11 @@ export default function ReleaseList({ releases, selectedId, isLoading, onSelect 
       {releases.map((release) => {
         const completedCount = release.steps.filter((step) => step.completed).length
         const progress = release.steps.length ? (completedCount / release.steps.length) * 100 : 0
-        const selected = release.id === selectedId
 
         return (
-          <li key={release.id}>
-            <button
-              aria-current={selected ? 'true' : undefined}
-              className={`release-row w-full text-left ${selected ? 'release-row-selected' : ''}`}
-              onClick={() => onSelect(release.id)}
-              type="button"
-            >
-              <span className="release-row-main">
+          <li className="release-row" key={release.id}>
+            <div className="release-row-content">
+              <div className="release-row-main">
                 <span className="min-w-0">
                   <span className="block truncate font-semibold text-slate-800">{release.name}</span>
                   <span className="mt-1 block text-xs text-slate-500">
@@ -57,19 +51,41 @@ export default function ReleaseList({ releases, selectedId, isLoading, onSelect 
                   </span>
                 </span>
                 <StatusBadge status={release.status} />
-              </span>
-              <span className="mt-3 flex items-center gap-3">
+              </div>
+              <div className="mt-3 flex items-center gap-3">
                 <span aria-hidden="true" className="progress-track">
                   <span className="progress-fill" style={{ width: `${progress}%` }} />
                 </span>
                 <span className="shrink-0 text-xs text-slate-500">
                   {completedCount}/{release.steps.length} steps
                 </span>
-              </span>
-            </button>
+              </div>
+            </div>
+            <div className="release-row-actions">
+              <button className="button-view-release" onClick={() => onView(release.id)} type="button">
+                View
+              </button>
+              <button
+                aria-label={`Delete ${release.name}`}
+                className="button-delete-release"
+                onClick={() => onDelete(release.id)}
+                type="button"
+              >
+                <TrashIcon />
+                <span>Delete</span>
+              </button>
+            </div>
           </li>
         )
       })}
     </ul>
+  )
+}
+
+function TrashIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+      <path d="M4 6h12M8 6V4h4v2m2 0-.6 10H6.6L6 6m2.5 3v4m3-4v4" />
+    </svg>
   )
 }

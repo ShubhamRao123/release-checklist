@@ -29,7 +29,6 @@ function App() {
       .then((data) => {
         if (isMounted) {
           setReleases(data)
-          setSelectedId(data[0]?.id ?? null)
         }
       })
       .catch((requestError: Error) => {
@@ -133,7 +132,7 @@ function App() {
       await deleteRelease(releaseId)
       const remaining = releases.filter((release) => release.id !== releaseId)
       setReleases(remaining)
-      setSelectedId(remaining[0]?.id ?? null)
+      setSelectedId((current) => (current === releaseId ? null : current))
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Could not delete the release.')
     } finally {
@@ -143,14 +142,22 @@ function App() {
 
   const openCreateForm = () => {
     setError(null)
+    setSelectedId(null)
     setIsCreating(true)
   }
 
-  const selectRelease = (releaseId: string) => {
+  const viewRelease = (releaseId: string) => {
     setError(null)
     setIsCreating(false)
     setSelectedId(releaseId)
   }
+
+  const backToReleases = () => {
+    setIsCreating(false)
+    setSelectedId(null)
+  }
+
+  const isReleaseView = isCreating || selectedRelease !== null
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -173,28 +180,32 @@ function App() {
       </header>
 
       <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
-        <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <p className="mb-2 text-sm font-semibold text-indigo-600">RELEASE OVERVIEW</p>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Ship with confidence.
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-              Keep every release on track, from the first check to production.
-            </p>
-          </div>
-          <button className="button-primary shrink-0" onClick={openCreateForm} type="button">
-            <span aria-hidden="true" className="text-lg leading-none">+</span>
-            New release
-          </button>
-        </section>
+        {!isReleaseView && (
+          <>
+            <section className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p className="mb-2 text-sm font-semibold text-indigo-600">RELEASE OVERVIEW</p>
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                  Ship with confidence.
+                </h1>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                  Keep every release on track, from the first check to production.
+                </p>
+              </div>
+              <button className="button-primary shrink-0" onClick={openCreateForm} type="button">
+                <span aria-hidden="true" className="text-lg leading-none">+</span>
+                New release
+              </button>
+            </section>
 
-        <section aria-label="Release summary" className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <SummaryCard label="Total releases" value={summary.total} accent="indigo" />
-          <SummaryCard label="Planned" value={summary.planned} accent="slate" />
-          <SummaryCard label="In progress" value={summary.ongoing} accent="blue" />
-          <SummaryCard label="Completed" value={summary.done} accent="green" />
-        </section>
+            <section aria-label="Release summary" className="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <SummaryCard label="Total releases" value={summary.total} accent="indigo" />
+              <SummaryCard label="Planned" value={summary.planned} accent="slate" />
+              <SummaryCard label="In progress" value={summary.ongoing} accent="blue" />
+              <SummaryCard label="Completed" value={summary.done} accent="green" />
+            </section>
+          </>
+        )}
 
         {error && (
           <div className="mb-5 flex items-start justify-between gap-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">
@@ -205,22 +216,30 @@ function App() {
           </div>
         )}
 
-        <section className="workspace-grid">
+        {isReleaseView ? (
           <div className="panel min-w-0">
+            <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading release details...</div>}>
+              <ReleaseEditor
+                isCreating={isCreating}
+                isSaving={isSaving}
+                onBackToReleases={backToReleases}
+                onCancel={backToReleases}
+                onCreate={handleCreate}
+                onDelete={handleDelete}
+                onSaveInfo={handleSaveInfo}
+                onToggleStep={handleToggleStep}
+                release={selectedRelease}
+              />
+            </Suspense>
+          </div>
+        ) : (
+          <section className="release-list-panel panel min-w-0">
             <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">All releases</h2>
                   <p className="mt-1 text-sm text-slate-500">{summary.total} releases in your workspace</p>
                 </div>
-                <button
-                  aria-label="Add a release"
-                  className="icon-button sm:hidden"
-                  onClick={openCreateForm}
-                  type="button"
-                >
-                  +
-                </button>
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <label className="search-field flex-1">
@@ -251,27 +270,12 @@ function App() {
 
             <ReleaseList
               isLoading={isLoading}
-              onSelect={selectRelease}
+              onDelete={handleDelete}
+              onView={viewRelease}
               releases={filteredReleases}
-              selectedId={selectedId}
             />
-          </div>
-
-          <div className="panel min-w-0">
-            <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading release details...</div>}>
-              <ReleaseEditor
-                isCreating={isCreating}
-                isSaving={isSaving}
-                onCancel={() => setIsCreating(false)}
-                onCreate={handleCreate}
-                onDelete={handleDelete}
-                onSaveInfo={handleSaveInfo}
-                onToggleStep={handleToggleStep}
-                release={selectedRelease}
-              />
-            </Suspense>
-          </div>
-        </section>
+          </section>
+        )}
 
         <footer className="mt-6 flex flex-col gap-1 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
           <span>ReleaseCheck · Your checklist, all in one place.</span>

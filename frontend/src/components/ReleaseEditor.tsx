@@ -6,6 +6,7 @@ type Props = {
   release: Release | null
   isCreating: boolean
   isSaving: boolean
+  onBackToReleases: () => void
   onCancel: () => void
   onCreate: (name: string, date: string, additionalInfo: string) => Promise<void>
   onSaveInfo: (releaseId: string, additionalInfo: string) => Promise<void>
@@ -22,6 +23,7 @@ export default function ReleaseEditor({
   release,
   isCreating,
   isSaving,
+  onBackToReleases,
   onCancel,
   onCreate,
   onSaveInfo,
@@ -57,7 +59,7 @@ export default function ReleaseEditor({
             <p className="mt-1 text-sm text-slate-500">Add the basics. You can update the checklist anytime.</p>
           </div>
           <button className="text-sm font-medium text-slate-500 hover:text-slate-800" onClick={onCancel} type="button">
-            Cancel
+            Back to all releases
           </button>
         </div>
 
@@ -121,6 +123,10 @@ export default function ReleaseEditor({
 
   return (
     <div className="editor-content">
+      <button className="back-to-releases" onClick={onBackToReleases} type="button">
+        <span aria-hidden="true">←</span>
+        All releases
+      </button>
       <div className="editor-heading">
         <div className="min-w-0">
           <p className="eyebrow">RELEASE DETAILS</p>
