@@ -41,7 +41,7 @@ async function startServer() {
     });
     await attachGraphQLRoute(app, pool);
 
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
         console.log(`Release Checklist API running at http://localhost:${PORT}/graphql`);
     });
 }
