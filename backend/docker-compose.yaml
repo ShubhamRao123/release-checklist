@@ -1,0 +1,28 @@
+services:
+  api:
+    build: .
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-release_checklist}:${POSTGRES_PASSWORD:-release_checklist}@db:5432/${POSTGRES_DB:-release_checklist}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-release_checklist}
+      POSTGRES_USER: ${POSTGRES_USER:-release_checklist}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-release_checklist}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
