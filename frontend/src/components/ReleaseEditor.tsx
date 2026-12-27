@@ -10,7 +10,7 @@ type Props = {
   onCreate: (name: string, date: string, additionalInfo: string) => Promise<void>
   onSaveInfo: (releaseId: string, additionalInfo: string) => Promise<void>
   onToggleStep: (releaseId: string, stepId: string, completed: boolean) => Promise<void>
-  onDelete: (releaseId: string) => Promise<void>
+  onDelete: (releaseId: string) => void
 }
 
 function localDateTimeValue(date: Date) {
@@ -137,7 +137,7 @@ export default function ReleaseEditor({
           </p>
         </div>
         <button
-          className="button-danger-quiet"
+          className="button-danger-action"
           disabled={isSaving}
           onClick={() => void onDelete(release.id)}
           type="button"

@@ -11,6 +11,7 @@ type StatusFilter = 'all' | Release['status']
 function App() {
   const [releases, setReleases] = useState<Release[]>([])
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null)
   const [isCreating, setIsCreating] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
@@ -19,6 +20,7 @@ function App() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
 
   const selectedRelease = releases.find((release) => release.id === selectedId) ?? null
+  const pendingDeleteRelease = releases.find((release) => release.id === pendingDeleteId) ?? null
 
   useEffect(() => {
     let isMounted = true
@@ -106,8 +108,25 @@ function App() {
     }
   }
 
-  const handleDelete = async (releaseId: string) => {
-    if (!window.confirm('Delete this release? This action cannot be undone.')) return
+  useEffect(() => {
+    if (!pendingDeleteId) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSaving) setPendingDeleteId(null)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [pendingDeleteId, isSaving])
+
+  const handleDelete = (releaseId: string) => {
+    setPendingDeleteId(releaseId)
+  }
+
+  const confirmDelete = async () => {
+    if (!pendingDeleteId) return
+    const releaseId = pendingDeleteId
+    setPendingDeleteId(null)
     setIsSaving(true)
     setError(null)
     try {
@@ -259,6 +278,46 @@ function App() {
           <span>Changes are saved to your release workspace.</span>
         </footer>
       </main>
+      {pendingDeleteRelease && (
+        <div
+          className="modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !isSaving) setPendingDeleteId(null)
+          }}
+        >
+          <section
+            aria-describedby="delete-release-description"
+            aria-labelledby="delete-release-title"
+            aria-modal="true"
+            className="confirmation-modal"
+            role="dialog"
+          >
+            <h2 id="delete-release-title">Delete release?</h2>
+            <p id="delete-release-description">
+              Are you sure you want to delete <strong>{pendingDeleteRelease.name}</strong>? This action cannot be undone.
+            </p>
+            <div className="confirmation-modal-actions">
+              <button
+                autoFocus
+                className="button-secondary"
+                disabled={isSaving}
+                onClick={() => setPendingDeleteId(null)}
+                type="button"
+              >
+                Cancel
+              </button>
+              <button
+                className="button-danger"
+                disabled={isSaving}
+                onClick={() => void confirmDelete()}
+                type="button"
+              >
+                {isSaving ? 'Deleting...' : 'Delete release'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   )
 }
